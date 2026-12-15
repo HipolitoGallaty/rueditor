@@ -59,11 +59,11 @@ fn editor_theme(mut config: ThemeConfig, dark: bool) -> ThemeConfig {
     config.shadow = Some(false);
     let (paper, chrome, foreground, muted, border, accent, selection) = if dark {
         (
-            "#202127", "#282A31", "#DCE0E8", "#A0A7B5", "#363942", "#8BAAF0", "#3D5278",
+            "#202127", "#282A31", "#DCE0E8", "#A0A7B5", "#363942", "#8BAAF0", "#3C5FA0",
         )
     } else {
         (
-            "#FAFAFC", "#F0F1F5", "#303540", "#666E7D", "#DDE0E7", "#4269B2", "#C5D8F5",
+            "#FAFAFC", "#F0F1F5", "#303540", "#666E7D", "#DDE0E7", "#4269B2", "#98BFEF",
         )
     };
     let colors = &mut config.colors;
