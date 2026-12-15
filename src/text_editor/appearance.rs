@@ -1,7 +1,43 @@
 //! 工作区外观：颜色只在这里定义，视图统一读取语义主题。
+use gpui_kit::component::input::HighlightStyleResolver;
 use gpui_kit::component::theme::{Theme, ThemeConfig};
 use gpui_kit::*;
 use std::rc::Rc;
+
+/// Rainbow 括号按嵌套层级轮换的语法角色。直接复用当前主题的语法颜色，
+/// 浅色和深色主题都沿用已有的对比度；相邻层取不同角色即可区分。
+pub(super) const RAINBOW_ROLES: &[&str] = &[
+    "keyword",
+    "function",
+    "string",
+    "number",
+    "type",
+    "property",
+    "variable.special",
+    "constructor",
+];
+
+/// 取某一嵌套层级的括号颜色。角色缺失时顺延，避免没有颜色可用。
+pub(super) fn rainbow_style(
+    depth: usize,
+    resolver: &dyn HighlightStyleResolver,
+) -> HighlightStyle {
+    for offset in 0..RAINBOW_ROLES.len() {
+        let role = RAINBOW_ROLES[(depth + offset) % RAINBOW_ROLES.len()];
+        if let Some(color) = resolver.style(role).and_then(|style| style.color) {
+            return HighlightStyle {
+                color: Some(color),
+                ..Default::default()
+            };
+        }
+    }
+    HighlightStyle::default()
+}
+
+/// 光标处配对括号的提示底色，跟随主题的选区颜色。
+pub(super) fn matching_bracket_color(theme: &Theme) -> Hsla {
+    theme.selection
+}
 
 pub(super) fn init(cx: &mut App) {
     let theme = Theme::global_mut(cx);
